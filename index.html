@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Moomentum</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="theme-color" content="#1a1013">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" crossorigin>
+<style>
+:root{--bg:#1a1013;--card:#2a1b20;--ink:#f8ecee;--mut:#c9b3b8;--acc:#9b2f4d;--line:#c4647d;color-scheme:dark}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:16px Nunito,system-ui,sans-serif;isolation:isolate}
+#app{box-sizing:border-box;height:100%;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 8px)}
+#print{position:fixed;inset:0;width:100%;height:100%;z-index:-1;fill:var(--card);opacity:.7}
+h1{margin:0;font-size:28px}small{color:var(--mut)}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}main>*{flex-shrink:0}
+.card{background:var(--card);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;box-sizing:border-box;min-width:0}
+textarea{padding:10px}button{font-weight:700;background:transparent}.on,.main{background:var(--acc);color:#fff}.flat{border:0}.row>.grow{flex:1}.mid{justify-content:center;text-align:center}
+.sm{width:36px;min-height:36px;padding:0}.f{width:90px}.hl{border:2px solid var(--line)}.req{color:#ff7b72}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.days button{padding:0;border:0;font-size:13px}
+.bar{position:relative;height:30px}.bar i{position:absolute;left:0;bottom:2px;border-radius:3px}.bar img{position:absolute;bottom:2px;height:28px}
+.bar b{position:absolute;left:80%;bottom:2px;width:4px;height:26px;border-radius:2px;background:var(--ink)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:300px}
+</style></head><body>
+<svg id="print" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path id="s" d="M330 20C350-8 370 30 400 14S420 70 392 66 360 100 345 74 315 45 330 20Z"/><use href="#s" transform="translate(-290 150) scale(.7)"/><use href="#s" transform="translate(130 300) scale(.8)"/><use href="#s" transform="translate(-200 520) scale(.6)"/><use href="#s" transform="translate(40 720) scale(.9)"/></svg>
+<div id="app"></div><dialog id="dlg"></dialog><script src="app.js"></script></body></html>
