@@ -1,16 +1,13 @@
 # Moomentum
 
-A personal goal tracker that works offline. Your entries stay on your phone.
+Keep the Moomentum rolling!
 
 ## Install
 
-1. Unzip `moomentum.zip` on a computer.
-2. Create a **public** GitHub repository and upload all the files (not the zip).
-3. Go to **Settings > Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then save.
-4. Wait a few minutes, then open the Pages link on your phone while online.
+1. Open the link: https://kristerduster.github.io/moomentum/ on your phone while online.
    - **iPhone (Safari):** Share > Add to Home Screen
    - **Samsung (Chrome):** Menu > Add to Home screen or Install app
-5. Open Moomentum from the home screen and use it there.
+2. Open Moomentum from the home screen and use it there.
 
 ## Use
 
