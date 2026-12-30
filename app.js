@@ -18,7 +18,7 @@ function value(g,a,b){
   if(g.type==='avg'){const n=new Set(L.map(l=>l.date)).size;return n?L.reduce((s,l)=>s+l.v,0)/n:null}
   const first=logs(g.id).map(l=>l.date).concat(g.start).sort()[0],s=first>a?first:a;
   const days=Math.round((dt(b)-dt(s))/864e5)+1;
-  return L.length/Math.max(1,days/(g.per==='week'?7:30.44));
+  return L.length/Math.max(1,days/(g.per==='day'?1:g.per==='week'?7:30.44));
 }
 const color=(g,v)=>{if(v==null)return'g';const t=g.type==='milestone'?1:g.target,r=v/t;return g.type==='limit'?(r<=1?'g':r<=1.25?'y':'r'):(r>=1?'g':r>=.75?'y':'r')};
 function bar(g,v){
@@ -27,15 +27,15 @@ function bar(g,v){
 }
 function streak(g){
   if(g.type==='milestone')return 0;
-  const month=g.type!=='avg'&&g.per==='month';let n=0,a=month?from('month'):weekStart(today());
-  for(let i=0;i<260;i++){
-    const d=dt(a);d.setMonth(d.getMonth()+1);const b=month?add(iso(d),-1):add(a,6);
+  const month=g.type!=='avg'&&g.per==='month',day=g.type!=='avg'&&g.per==='day';let n=0,a=month?from('month'):day?today():weekStart(today());
+  for(let i=0;i<1000;i++){
+    const d=dt(a);d.setMonth(d.getMonth()+1);const b=month?add(iso(d),-1):day?a:add(a,6);
     const L=logs(g.id).filter(l=>l.date>=a&&l.date<=b),v=g.type==='avg'?value(g,a,b):L.length;
     const ok=g.type==='limit'?v<=g.target&&b>=g.start:v!=null&&v>=g.target;
     if(ok)n++;else if(i||g.type==='limit')break;
-    if(month){const p=dt(a);p.setMonth(p.getMonth()-1);a=iso(p)}else a=add(a,-7);
+    if(month){const p=dt(a);p.setMonth(p.getMonth()-1);a=iso(p)}else a=add(a,day?-1:-7);
   }
-  return n+(month?' months':' weeks');
+  return n+(month?' months':day?' days':' weeks');
 }
 const btn=(a,label,cls='',x='')=>`<button data-a="${a}" class="${cls}" ${x}>${label}</button>`;
 const chips=(a,list,cur)=>`<div class="row">${list.map(o=>btn(a,o,'grow'+(o===cur?' on':''),`data-v="${o}"`)).join('')}</div>`;
@@ -96,11 +96,11 @@ goals(){
 },
 form(){
   const g=V.f;
-  return[g.id?'Edit goal':'New goal',field('Name',input('name',g.name))+field('Category',sel('cat',['Health','Growth','Work & Money','Life'],g.cat))+(g.book?'':field('Type',sel('type',[['count','Count'],['yes','Yes or no'],['avg','Average'],['milestone','Milestone'],['limit','Limit']],g.type)))+(g.type==='avg'?field('Measured in',sel('time',[[0,'Number'],[1,'Time']],g.time?1:0))+field('Daily target',g.time?time(g.target||0):input('target',g.target,'inputmode="decimal"')):g.type==='milestone'?'':field(g.type==='limit'?'No more than':g.type==='yes'?'Days':'Times',input('target',g.target,'inputmode="decimal"')+sel('per',[['week','a week'],['month','a month']],g.per)))+field('Starts',input('start',g.start,'type="date"'))+btn('saveGoal','Save goal','main')+(g.id?btn('delGoal','Delete goal','flat',`data-v="${g.id}"`):''),homeBtn];
+  return[g.id?'Edit goal':'New goal',field('Name',input('name',g.name))+field('Category',sel('cat',['Health','Growth','Work & Money','Life'],g.cat))+(g.book?'':field('Type',sel('type',[['count','Count'],['yes','Yes or no'],['avg','Average'],['milestone','Milestone'],['limit','Limit']],g.type)))+(g.type==='avg'?field('Measured in',sel('time',[[0,'Number'],[1,'Time']],g.time?1:0))+field('Daily target',g.time?time(g.target||0):input('target',g.target,'inputmode="decimal"')):g.type==='milestone'?'':field(g.type==='limit'?'No more than':g.type==='yes'?'Days':'Times',input('target',g.target,'inputmode="decimal"')+sel('per',[['day','a day'],['week','a week'],['month','a month']],g.per)))+field('Starts',input('start',g.start,'type="date"'))+btn('saveGoal','Save goal','main')+(g.id?btn('delGoal','Delete goal','flat',`data-v="${g.id}"`):''),homeBtn];
 },
 settings(){
   const s=S.set;
-  return['Settings',field('Appearance',chips('theme',['Dark','Light'],s.theme))+field('Color',chips('color',['Burgundy','Forest','Navy'],s.color))+field('Week starts',chips('wkstart',['Monday','Sunday'],s.week))+field('Backup',`<small>Last backup: ${s.backup?nice(s.backup):'never'}</small><div class="row">${btn('backup','Back up','grow')}<label class="grow">Restore <input type="file" name="file" accept=".json,application/json" style="width:100%;padding:8px"></label></div>`),homeBtn];
+  return['Settings',field('Appearance',chips('theme',['Dark','Light'],s.theme))+field('Color',chips('color',['Burgundy','Forest','Navy'],s.color))+field('Week starts',chips('wkstart',['Monday','Sunday'],s.week))+field('Backup',`<small>Last backup: ${s.backup?nice(s.backup):'never'}</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${btn('backup','Back up')}${btn('restore','Restore')}</div><input type="file" name="file" accept=".json,application/json" hidden>`),homeBtn];
 }};
 function theme(){
   const s=S.set,light=s.theme==='Light',h={Burgundy:345,Forest:150,Navy:220}[s.color],r=document.documentElement.style;
@@ -171,12 +171,13 @@ const act={
     keep();const g={...V.f,name:V.f.name.trim()};
     if(!g.name)return alert('Give the goal a name.');
     if(g.type==='milestone')g.target=1;else{g.target=num(g.target);if(!g.target)return alert('Enter a target above zero.')}
-    if(g.type==='avg')g.per='day';else if(g.per==='day')g.per='week';
+    if(g.type==='avg')g.per='day';
     g.start=g.start||today();
     if(g.id)S.goals[S.goals.findIndex(x=>x.id===g.id)]=g;else S.goals.push({...g,id:uid()});
     save();go('goals');
   },
   theme:v=>{S.set.theme=v;save();render()},color:v=>{S.set.color=v;save();render()},wkstart:v=>{S.set.week=v;save();render()},
+  restore(){$('[name=file]').click()},
   backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`moomentum-backup-${today()}.json`;a.click();S.set.backup=today();save();render()}
 };
 /* log page redraws use the draft */
